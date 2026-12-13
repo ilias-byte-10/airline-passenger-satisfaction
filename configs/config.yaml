@@ -8,6 +8,7 @@ paths:
   test_csv: data/test.csv
   model: models/best_model.pkl
   results_dir: results
+  figures_dir: figures
 
 data:
   target: satisfaction
@@ -40,52 +41,96 @@ features:
     - Ease of Online booking
     - Online boarding
     - Leg room service
+  # Variable utilisée pour la référence « une seule variable ».
+  single_feature: Online boarding
 
-# Prétraitement retenu pour le modèle final.
+# Prétraitement retenu pour tous les modèles, choisi à partir de
+# results/preprocessing_comparison.csv (python main.py --experiments).
 preprocessing:
   missing_indicator: false      # ajouter une colonne « retard manquant »
   log_delays: false             # log(1 + retard) pour réduire l'asymétrie
   drop_departure_delay: false   # retard départ et arrivée corrélés à 0,97
-  not_applicable_flags: false   # ajouter une colonne « note = 0 (non applicable) »
+  not_applicable_flags: true    # ajouter une colonne « note = 0 (non applicable) »
+  feature_engineering: true     # moyenne des notes, nb de notes basses, etc.
   drop_service_ratings: false   # scénario « prédiction avant le vol »
 
 # Variantes comparées par `python main.py --experiments`.
-# Chaque variante modifie seulement les options indiquées par rapport à `preprocessing`.
+# Chaque variante part de la référence (toutes les options à false) et active
+# seulement les options indiquées.
 experiments:
-  baseline: {}
-  missing_indicator: {missing_indicator: true}
-  log_delays: {log_delays: true}
-  drop_departure_delay: {drop_departure_delay: true}
-  not_applicable_flags: {not_applicable_flags: true}
-  all_combined:
-    missing_indicator: true
-    log_delays: true
-    drop_departure_delay: true
-    not_applicable_flags: true
-  without_service_ratings: {drop_service_ratings: true}
+  variants:
+    baseline: {}
+    missing_indicator: {missing_indicator: true}
+    log_delays: {log_delays: true}
+    drop_departure_delay: {drop_departure_delay: true}
+    not_applicable_flags: {not_applicable_flags: true}
+    feature_engineering: {feature_engineering: true}
+    flags_and_features: {not_applicable_flags: true, feature_engineering: true}
+    without_service_ratings: {drop_service_ratings: true}
+  # Un modèle linéaire, un arbre, un ensemble : réglages fixes pour isoler
+  # l'effet du prétraitement.
+  models:
+    logistic_regression: {C: 1.0}
+    decision_tree: {max_depth: 12, min_samples_leaf: 5}
+    random_forest: {n_estimators: 100, min_samples_leaf: 1}
 
 evaluation:
   cv_folds: 5
   refit_metric: f1              # métrique utilisée pour choisir le meilleur modèle
+  # Modèles à moins de cette valeur du meilleur F1 (≈ écart-type du F1 entre plis) :
+  # considérés à égalité ; on garde le plus rapide à entraîner.
+  selection_tolerance: 0.002
   metrics: [accuracy, precision, recall, f1, roc_auc]
   permutation_repeats: 5
+  depth_curve: [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30]
 
-# Espaces de recherche des hyperparamètres (GridSearchCV).
+# Espaces de recherche des hyperparamètres (GridSearchCV, validation croisée).
 # Mettre enabled: false pour exclure un modèle.
 models:
-  decision_tree:
-    enabled: true
-    params:
-      max_depth: [3, 5, 8, 10, 12, 15, 20]
-      min_samples_leaf: [1, 5, 20]
-      criterion: [gini, entropy]
   logistic_regression:
     enabled: true
     params:
       C: [0.01, 0.1, 1.0, 10.0]
-  random_forest:
-    enabled: false              # à activer si le modèle fait partie du cours
+      class_weight: [null, balanced]
+  lda:
+    enabled: true
     params:
-      n_estimators: [100, 300]
-      max_depth: [10, 20, null]
-      min_samples_leaf: [1, 5]
+      solver: [lsqr]
+      shrinkage: [null, auto]
+  qda:
+    enabled: true
+    params:
+      reg_param: [0.01, 0.1, 0.5]   # > 0 : le one-hot rend la covariance singulière
+  knn:
+    enabled: true
+    params:
+      n_neighbors: [5, 15, 25]
+      weights: [uniform, distance]
+  decision_tree:
+    enabled: true
+    params:
+      max_depth: [5, 10, 15, 20, null]
+      min_samples_leaf: [1, 5, 20]
+      criterion: [gini, entropy]
+  random_forest:
+    enabled: true
+    params:
+      n_estimators: [100, 200]
+      max_depth: [15, null]
+      min_samples_leaf: [1, 3]
+  bagging:
+    enabled: true
+    params:
+      n_estimators: [50, 100]
+      max_samples: [0.5, 1.0]
+  adaboost:
+    enabled: true
+    params:
+      n_estimators: [100, 200]
+      learning_rate: [0.5, 1.0]
+      estimator__max_depth: [1, 3]
+  # Stacking : combine les meilleurs modèles réglés ci-dessus ; pas de grille.
+  stacking:
+    enabled: true
+    base_models: [logistic_regression, random_forest, adaboost]
+    cv: 3

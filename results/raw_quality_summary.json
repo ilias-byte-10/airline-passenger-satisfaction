@@ -1,0 +1,20 @@
+{
+  "rows": 103904,
+  "columns": 25,
+  "removed_columns": [
+    "Unnamed: 0",
+    "id"
+  ],
+  "duplicate_rows": 0,
+  "duplicate_ids": 0,
+  "missing_cells": 310,
+  "ratings_with_zero": 8200,
+  "delay_median_min": 0.0,
+  "delay_p99_min": 183.0,
+  "delay_max_min": 1592.0,
+  "delays_correlation": 0.9654809013755764,
+  "satisfied_pct": 43.333269171542966,
+  "raw_features": 22,
+  "model_features": 36,
+  "missing_after": 0
+}

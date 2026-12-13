@@ -1,9 +1,9 @@
 """Pipeline de prétraitement et de représentation des données.
 
 Toutes les étapes apprises (médiane, moyennes et écarts-types, catégories)
-sont ajustées dans un `ColumnTransformer` scikit-learn. Placé dans un
-`Pipeline` avec le modèle, il est réajusté sur chaque pli d'entraînement de la
-validation croisée, ce qui évite toute fuite d'information vers la validation.
+sont ajustées dans un `Pipeline` scikit-learn. Placé avec le modèle, il est
+réajusté sur chaque pli d'entraînement de la validation croisée, ce qui évite
+toute fuite d'information vers la validation.
 """
 
 import numpy as np
@@ -12,6 +12,46 @@ from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+
+ENGINEERED_FEATURES = ["Service Mean", "Low Ratings Count",
+                       "Not Applicable Count", "Delay Difference"]
+
+
+class FeatureEngineer(BaseEstimator, TransformerMixin):
+    """Crée des variables résumant l'expérience du passager.
+
+    - Service Mean : moyenne des notes de service, sans les 0 « non applicable » ;
+    - Low Ratings Count : nombre de notes à 1 ou 2 ;
+    - Not Applicable Count : nombre de notes à 0 ;
+    - Delay Difference : retard à l'arrivée moins retard au départ
+      (positif = retard aggravé pendant le vol).
+
+    Ces calculs n'apprennent rien sur les données : ils sont faits ligne par
+    ligne, donc sans risque de fuite.
+
+    Args:
+        ratings: noms des 14 notes de service.
+        enabled: si False, le transformer ne fait rien.
+    """
+
+    def __init__(self, ratings=(), enabled=True):
+        self.ratings = ratings
+        self.enabled = enabled
+
+    def fit(self, X, y=None):
+        return self
+
+    def transform(self, X):
+        if not self.enabled:
+            return X
+        X = X.copy()
+        notes = X[list(self.ratings)]
+        X["Service Mean"] = notes.where(notes > 0).mean(axis=1)
+        X["Low Ratings Count"] = notes.isin([1, 2]).sum(axis=1)
+        X["Not Applicable Count"] = (notes == 0).sum(axis=1)
+        X["Delay Difference"] = (X["Arrival Delay in Minutes"]
+                                 - X["Departure Delay in Minutes"])
+        return X
 
 
 class NotApplicableFlags(BaseEstimator, TransformerMixin):
@@ -44,8 +84,8 @@ class NotApplicableFlags(BaseEstimator, TransformerMixin):
         return np.asarray([*self.feature_names_in_, *flags], dtype=object)
 
 
-def build_preprocessor(features, options):
-    """Construit le prétraitement selon les options choisies.
+def build_column_transformer(features, options):
+    """Construit l'encodage et la mise à l'échelle des colonnes.
 
     Args:
         features: section `features` de la configuration (listes de colonnes).
@@ -82,6 +122,26 @@ def build_preprocessor(features, options):
     ]
     if not options.get("drop_service_ratings"):
         transformers.append(("ratings", rating_pipeline, list(features["ratings"])))
+        if options.get("feature_engineering"):
+            transformers.append(("engineered", Pipeline([
+                ("impute", SimpleImputer(strategy="median")),
+                ("scale", StandardScaler()),
+            ]), ENGINEERED_FEATURES))
 
     # Les colonnes non listées (aucune normalement) sont écartées.
     return ColumnTransformer(transformers, remainder="drop", verbose_feature_names_out=False)
+
+
+def build_preprocessor(features, options):
+    """Prétraitement complet : création de variables puis encodage.
+
+    Returns:
+        Pipeline non ajusté (étapes « features » puis « encode »).
+    """
+    engineer = FeatureEngineer(features["ratings"],
+                               enabled=bool(options.get("feature_engineering"))
+                               and not options.get("drop_service_ratings"))
+    return Pipeline([
+        ("features", engineer),
+        ("encode", build_column_transformer(features, options)),
+    ])

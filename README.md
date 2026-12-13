@@ -1,26 +1,29 @@
 # Prédiction de la satisfaction des passagers aériens
 
 Projet intégré de Machine Learning – UIR, année 2026/2027 (Sujet 12).
-ELHATTAB Mohammed, SALHI Haitem, MOUSSAOUI Ilias, FAQDANE Sami Saif Islam.
+ELHATTAB Mohammed, SALHI Haitam, MOUSSAOUI Ilias, FAQDANE Sami Saif Islam.
 
 Classification binaire : prédire si un passager est **satisfait** ou **neutre/insatisfait**
-à partir de son profil, de son voyage et des notes qu'il donne aux services, puis
-identifier les services les plus liés à la satisfaction.
+à partir de son profil, de son voyage et des notes qu'il donne aux services, comparer
+plusieurs familles de modèles, puis identifier les variables les plus liées à la satisfaction.
 
 ## Structure
 
 ```
-main.py                  # entraînement complet + évaluation + sauvegarde
+main.py                  # tout le projet : analyse, entraînement, évaluation, figures
 test.py                  # inférence indépendante avec le modèle sauvegardé
 configs/config.yaml      # chemins, colonnes, prétraitement, grilles d'hyperparamètres
 src/data.py              # chargement et séparation X / y
-src/preprocessing.py     # pipeline de prétraitement (imputation, encodage, standardisation)
-src/model.py             # modèles et assemblage Pipeline
-src/train.py             # GridSearchCV et comparaison des prétraitements
+src/eda.py               # analyse des données brutes (avant nettoyage)
+src/preprocessing.py     # feature engineering, imputation, one-hot, standardisation
+src/model.py             # les 9 modèles et l'assemblage en Pipeline
+src/train.py             # comparaison des prétraitements, GridSearchCV, surapprentissage
 src/evaluate.py          # métriques, matrice de confusion, interprétation
+src/plots.py             # figures
 src/utils.py             # configuration, sauvegarde/chargement
-models/best_model.pkl    # modèle entraîné (Pipeline complet)
+models/best_model.pkl    # meilleur modèle (Pipeline complet)
 results/                 # tableaux produits par main.py
+figures/                 # figures produites par main.py
 ```
 
 ## Installation
@@ -38,13 +41,9 @@ et les placer dans `data/`.
 ## Entraîner
 
 ```bash
-python main.py                 # ~1 min
-python main.py --experiments   # + comparaison des variantes de prétraitement (~2 min)
+python main.py                 # analyse + 9 modèles + évaluation + figures
+python main.py --experiments   # + comparaison des variantes de prétraitement
 ```
-
-Le script cherche les hyperparamètres de chaque modèle en validation croisée stratifiée
-à 5 plis sur `train.csv`, retient le meilleur selon le F1, le sauvegarde dans
-`models/best_model.pkl`, puis l'évalue **une seule fois** sur `test.csv`.
 
 ## Tester sur de nouveaux passagers
 
@@ -53,33 +52,56 @@ python test.py                          # trois passagers d'exemple
 python test.py --input data/test.csv    # n'importe quel CSV au format Kaggle
 ```
 
-## Méthode
+## Démarche
 
-- **Prétraitement** : médiane pour les 310 retards manquants, one-hot encoding des
-  4 variables catégorielles, standardisation des variables numériques. Tout est
-  ajusté dans un `Pipeline` scikit-learn, donc uniquement sur les plis d'entraînement.
-- **Notes à 0** : 0 signifie « non applicable » (environ 5 300 passagers pour l'horaire,
-  4 500 pour la réservation en ligne, 3 100 pour le Wi-Fi). Une option ajoute un
-  indicateur dédié.
-- **Modèles** : arbre de décision et régression logistique (forêt aléatoire disponible,
-  désactivée dans la config).
-- **Évaluation** : accuracy, précision, rappel, F1, ROC-AUC, matrice de confusion.
-- **Interprétation** : importance par permutation sur le test, coefficients de la
-  régression logistique, taux de satisfaction par modalité.
+1. **Avant nettoyage** (`src/eda.py`) : valeurs manquantes (310 retards à l'arrivée), notes à 0
+   qui signifient « non applicable », doublons, retards extrêmes, corrélations (heatmap) et
+   importance des variables brutes par information mutuelle.
+2. **Préparation** (`src/preprocessing.py`), dans un `Pipeline` scikit-learn ajusté uniquement
+   sur les plis d'entraînement :
+   - feature engineering : moyenne des notes de service, nombre de notes basses, nombre de
+     notes « non applicables », différence de retard arrivée − départ ;
+   - indicateurs « note = 0 non applicable » ;
+   - imputation des retards par la médiane, one-hot encoding des 4 catégories, standardisation.
+3. **Comparaison des prétraitements** : 8 variantes, mêmes plis, mêmes modèles
+   (`results/preprocessing_comparison.csv`). La variante retenue est fixée dans `config.yaml`.
+4. **Modèles** : régression logistique, LDA, QDA, KNN, arbre de décision, Random Forest,
+   Bagging, AdaBoost et Stacking. Hyperparamètres réglés par `GridSearchCV` en validation
+   croisée stratifiée à 5 plis ; choix du modèle final sur le F1.
+5. **Surapprentissage** : écart entre F1 d'entraînement et de validation pour chaque modèle,
+   courbe selon la profondeur d'un arbre, courbe d'apprentissage.
+6. **Évaluation** sur `test.csv` avec accuracy, précision, rappel, F1, ROC-AUC et rappel des
+   insatisfaits, plus une référence à une seule variable (Online boarding).
+7. **Interprétation** : importance par permutation, coefficients de la régression logistique,
+   importance interne de la Random Forest, taux de satisfaction par modalité.
+
+Les résultats chiffrés sont dans `results/` et les figures dans `figures/`.
 
 ## Résultats principaux
 
-| Modèle (CV 5 plis sur train) | Meilleurs réglages | Accuracy | F1 | ROC-AUC |
-|---|---|---|---|---|
-| Arbre de décision | gini, max_depth=15, min_samples_leaf=5 | 0,952 | 0,944 | 0,982 |
-| Régression logistique | C=0,1 | 0,875 | 0,853 | 0,927 |
+Comparaison des 9 modèles (F1 moyen en validation croisée à 5 plis sur `train.csv`) :
 
-Sur `test.csv`, l'arbre retenu obtient **95,5 % d'accuracy**, F1 = 0,948, ROC-AUC = 0,983.
+| Modèle | Meilleurs réglages | F1 (CV) | Écart entraînement − validation |
+|---|---|---|---|
+| Random Forest (**retenu**) | 200 arbres, profondeur libre | 0,956 | 0,044 |
+| Bagging | 100 arbres, 100 % des lignes | 0,956 | 0,044 |
+| Stacking | logistique + Random Forest + AdaBoost | 0,955 | 0,045 |
+| Arbre de décision | gini, max_depth 15 | 0,943 | 0,026 |
+| AdaBoost | 200 arbres de profondeur 3, learning_rate 1 | 0,938 | 0,002 |
+| KNN | k = 25, pondéré par la distance | 0,926 | 0,074 |
+| Régression logistique | C = 10, classes équilibrées | 0,898 | 0,000 |
+| LDA | sans shrinkage | 0,893 | 0,000 |
+| QDA | reg_param = 0,5 | 0,874 | 0,000 |
 
-Effet du prétraitement (détails dans `results/preprocessing_comparison.csv`) :
-- l'indicateur « note = 0 non applicable » fait passer la régression logistique de
-  0,875 à 0,903 d'accuracy, mais ne change rien pour l'arbre, qui isole déjà la valeur 0
-  par un seuil ;
-- les options sur les retards (indicateur, log, suppression du retard au départ) ont
-  un effet négligeable ;
-- sans les notes de service (scénario « avant le vol »), l'accuracy tombe à environ 0,79.
+Random Forest, Bagging et Stacking sont à moins de 0,002 de F1 (l'ordre de grandeur de la
+variation entre plis) : ils sont considérés à égalité et le plus rapide à entraîner est retenu,
+le Random Forest (18 s contre 41 s pour le Bagging).
+
+Sur `test.csv`, le Random Forest obtient **96,3 % d'accuracy**, F1 = 0,957, ROC-AUC = 0,994
+et repère 97,9 % des passagers insatisfaits. Avec la seule note « Online boarding »
+(règle : note ≥ 4 → satisfait), l'accuracy est de 78,3 %.
+
+Effet de la préparation (`results/preprocessing_comparison.csv`) : les indicateurs
+« note = 0 » et les variables créées font passer la régression logistique de 0,853 à 0,897
+de F1, sans effet sur les modèles à base d'arbres ; sans les notes de service, le F1 tombe
+entre 0,73 et 0,77.

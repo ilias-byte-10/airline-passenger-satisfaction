@@ -32,7 +32,8 @@ def save_model(model, path):
     """Sauvegarde un modèle entraîné avec joblib."""
     path = resolve_path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump(model, path)
+    # Compression : un modèle d'ensemble peut peser plusieurs centaines de Mo.
+    joblib.dump(model, path, compress=3)
     return path
 
 

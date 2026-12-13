@@ -1,17 +1,42 @@
 {
-  "model": "decision_tree",
+  "model": "random_forest",
   "params": {
-    "criterion": "gini",
-    "max_depth": 15,
-    "min_samples_leaf": 5
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "n_estimators": 200
   },
+  "tied_in_cross_validation": [
+    "random_forest",
+    "bagging",
+    "stacking"
+  ],
   "test_metrics": {
-    "accuracy": 0.9549199260856175,
-    "precision": 0.95982383605968,
-    "recall": 0.9365079365079365,
-    "f1": 0.9480225487149896,
-    "roc_auc": 0.9832857039893969,
-    "recall_dissatisfied": 0.9693268373018596
+    "accuracy": 0.9626578380043116,
+    "precision": 0.9722951561792668,
+    "recall": 0.9417697097255108,
+    "f1": 0.9567890235210263,
+    "roc_auc": 0.9940045675330372,
+    "recall_dissatisfied": 0.9790022644616756
+  },
+  "single_feature_baseline": {
+    "feature": "Online boarding",
+    "rule": "Online boarding > 3.5",
+    "cv": {
+      "accuracy": 0.7877463778617276,
+      "precision": 0.723142833945406,
+      "recall": 0.8267184897279289,
+      "f1": 0.7714626390931516,
+      "roc_auc": 0.7923313382360682,
+      "threshold": 3.5
+    },
+    "test": {
+      "accuracy": 0.7834154604250076,
+      "precision": 0.7219703373549528,
+      "recall": 0.823905989651846,
+      "f1": 0.7695773263433814,
+      "roc_auc": 0.7878193229670059,
+      "recall_dissatisfied": 0.7517326562821657
+    }
   },
   "sklearn_version": "1.9.1"
 }

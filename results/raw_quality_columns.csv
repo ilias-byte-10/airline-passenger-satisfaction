@@ -1,0 +1,26 @@
+,dtype,missing,missing_pct,unique_values,zeros_not_applicable
+Arrival Delay in Minutes,float64,310,0.3,455,0
+id,int64,0,0.0,103904,0
+Gender,str,0,0.0,2,0
+Customer Type,str,0,0.0,2,0
+Age,int64,0,0.0,75,0
+Type of Travel,str,0,0.0,2,0
+Class,str,0,0.0,3,0
+Flight Distance,int64,0,0.0,3802,0
+Unnamed: 0,int64,0,0.0,103904,0
+Inflight wifi service,int64,0,0.0,6,3103
+Departure/Arrival time convenient,int64,0,0.0,6,5300
+Gate location,int64,0,0.0,6,1
+Ease of Online booking,int64,0,0.0,6,4487
+Online boarding,int64,0,0.0,6,2428
+Seat comfort,int64,0,0.0,6,1
+Inflight entertainment,int64,0,0.0,6,14
+Food and drink,int64,0,0.0,6,107
+On-board service,int64,0,0.0,6,3
+Leg room service,int64,0,0.0,6,472
+Checkin service,int64,0,0.0,6,1
+Baggage handling,int64,0,0.0,5,0
+Inflight service,int64,0,0.0,6,3
+Cleanliness,int64,0,0.0,6,12
+Departure Delay in Minutes,int64,0,0.0,446,0
+satisfaction,str,0,0.0,2,0
