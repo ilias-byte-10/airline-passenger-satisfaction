@@ -1,37 +1,37 @@
 ,coefficient
-Inflight wifi service (non applicable),3.566647346841982
-Not Applicable Count,-2.128599783222285
-Type of Travel_Personal Travel,-2.0969492067255366
-Customer Type_disloyal Customer,-1.785648025489085
-Inflight wifi service,1.5620262220417058
-Online boarding,1.4589571308081266
-Online boarding (non applicable),1.3571102642698962
-Type of Travel_Business travel,1.3540811631916818
-Low Ratings Count,1.217632194898529
-Customer Type_Loyal Customer,1.0427799819552253
-Ease of Online booking,0.7545944395797239
-Ease of Online booking (non applicable),0.7538529878600699
-Departure/Arrival time convenient (non applicable),0.7285649200110308
-Class_Eco Plus,-0.714760706445943
-Leg room service,0.6701290454979281
-On-board service,0.6675738952200007
-Checkin service,0.6575367063761096
-Service Mean,-0.5700524795593221
-Cleanliness,0.5396160972890108
-Class_Eco,-0.4525395992753602
-Class_Business,0.4244322621874286
-Baggage handling,0.40914597918380424
-Leg room service (non applicable),0.40552570715463965
-Inflight service,0.39926539315443216
-Inflight entertainment,0.3830491649131771
-Gender_Female,-0.3819480245677523
-Arrival Delay in Minutes,-0.36871129886126447
-Gender_Male,-0.36092001896611714
-Departure/Arrival time convenient,-0.33870967369500654
-Seat comfort,0.280988675002557
-Departure Delay in Minutes,0.2206561657628188
-Food and drink,0.1863461321391543
-Gate location,-0.0367615096156259
-Age,-0.03636163526863107
-Flight Distance,0.030191784460919212
-Delay Difference,0.01033257944325681
+Inflight wifi service (non applicable),3.566647346897865
+Not Applicable Count,-2.1285997832076107
+Type of Travel_Personal Travel,-2.0969492067464293
+Customer Type_disloyal Customer,-1.7856480255007257
+Inflight wifi service,1.5620262220425427
+Online boarding,1.4589571308101623
+Online boarding (non applicable),1.357110264316526
+Type of Travel_Business travel,1.3540811632088263
+Low Ratings Count,1.2176321949189932
+Customer Type_Loyal Customer,1.0427799819631618
+Ease of Online booking,0.7545944395971209
+Ease of Online booking (non applicable),0.7538529878074512
+Departure/Arrival time convenient (non applicable),0.7285649199950138
+Class_Eco Plus,-0.7147607064404539
+Leg room service,0.6701290454983326
+On-board service,0.6675738952201219
+Checkin service,0.6575367063770059
+Service Mean,-0.5700524795333992
+Cleanliness,0.5396160972826891
+Class_Eco,-0.45253959927851617
+Class_Business,0.424432262181411
+Baggage handling,0.4091459791845552
+Leg room service (non applicable),0.4055257071763147
+Inflight service,0.3992653931522076
+Inflight entertainment,0.383049164918577
+Gender_Female,-0.38194802457144605
+Arrival Delay in Minutes,-0.3687112988878258
+Gender_Male,-0.3609200189661098
+Departure/Arrival time convenient,-0.3387096737097404
+Seat comfort,0.28098867500106767
+Departure Delay in Minutes,0.2206561657883434
+Food and drink,0.18634613213335896
+Gate location,-0.036761509624868655
+Age,-0.03636163526612363
+Flight Distance,0.030191784455958808
+Delay Difference,0.010332579449503602

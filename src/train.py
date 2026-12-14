@@ -36,7 +36,7 @@ def compare_preprocessing(X, y, config):
             print(f"Variante {variant} – {name}")
             pipeline = build_pipeline(name, config["features"], options, config["seed"])
             pipeline.set_params(**{f"classifier__{k}": v for k, v in params.items()})
-            scores = cross_validate(pipeline, X, y, cv=make_cv(config), scoring=metrics, n_jobs=-1)
+            scores = cross_validate(pipeline, X, y, cv=make_cv(config), scoring=metrics, n_jobs=config.get("n_jobs", 1))
             row = {"variant": variant, "model": name}
             for metric in metrics:
                 row[metric] = scores[f"test_{metric}"].mean()
@@ -63,7 +63,7 @@ def tune_models(X, y, config):
             param_grid(model_config),
             scoring=config["evaluation"]["metrics"],
             refit=config["evaluation"]["refit_metric"],
-            cv=make_cv(config), n_jobs=-1, return_train_score=True,
+            cv=make_cv(config), n_jobs=config.get("n_jobs", 1), return_train_score=True,
         )
         search.fit(X, y)
         searches[name] = search
@@ -85,7 +85,7 @@ def evaluate_stacking(X, y, config, searches):
     model = build_stacking(base, stack_config["cv"])
     scores = cross_validate(model, X, y, cv=make_cv(config),
                             scoring=config["evaluation"]["metrics"],
-                            n_jobs=-1, return_train_score=True)
+                            n_jobs=config.get("n_jobs", 1), return_train_score=True)
     results = {f"mean_{k}": [v.mean()] for k, v in scores.items()}
     row = _summary_row("stacking", results, 0,
                        {"base": "+".join(base), "final": "logistic_regression"}, config)
@@ -103,7 +103,7 @@ def depth_curve(X, y, config):
                               config["preprocessing"], config["seed"])
     train, valid = validation_curve(pipeline, X, y, param_name="classifier__max_depth",
                                     param_range=depths, cv=make_cv(config),
-                                    scoring=config["evaluation"]["refit_metric"], n_jobs=-1)
+                                    scoring=config["evaluation"]["refit_metric"], n_jobs=config.get("n_jobs", 1))
     return pd.DataFrame({"max_depth": depths, "train": train.mean(axis=1),
                          "validation": valid.mean(axis=1),
                          "validation_std": valid.std(axis=1)}).set_index("max_depth")
@@ -115,7 +115,7 @@ def learning_curve_table(model, X, y, config):
     sizes, train, valid = learning_curve(clone(model), X, y, cv=cv,
                                          train_sizes=[0.1, 0.25, 0.5, 0.75, 1.0],
                                          scoring=config["evaluation"]["refit_metric"],
-                                         n_jobs=-1)
+                                         n_jobs=config.get("n_jobs", 1))
     return pd.DataFrame({"train_size": sizes, "train": train.mean(axis=1),
                          "validation": valid.mean(axis=1)}).set_index("train_size")
 

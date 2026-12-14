@@ -49,7 +49,7 @@ def confusion_table(model, X_test, y_test):
                         columns=[f"prédit : {c}" for c in CLASS_NAMES])
 
 
-def permutation_importances(model, X, y, repeats, seed, scoring="f1"):
+def permutation_importances(model, X, y, repeats, seed, scoring="f1", n_jobs=1):
     """Importance de chaque variable d'origine par permutation.
 
     On mélange une colonne à la fois et on mesure la baisse du score : plus la
@@ -60,7 +60,7 @@ def permutation_importances(model, X, y, repeats, seed, scoring="f1"):
         DataFrame trié : baisse moyenne du score et écart-type.
     """
     result = permutation_importance(model, X, y, n_repeats=repeats,
-                                    random_state=seed, scoring=scoring, n_jobs=-1)
+                                    random_state=seed, scoring=scoring, n_jobs=n_jobs)
     return (pd.DataFrame({"importance_mean": result.importances_mean,
                           "importance_std": result.importances_std}, index=X.columns)
             .sort_values("importance_mean", ascending=False))

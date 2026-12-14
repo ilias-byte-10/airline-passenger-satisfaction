@@ -3,6 +3,10 @@
 
 seed: 42
 
+# Nombre de processus parallèles (validation croisée, permutation).
+# Garder une petite valeur : -1 (tous les cœurs) épuise la mémoire sur un PC portable.
+n_jobs: 1
+
 paths:
   train_csv: data/train.csv
   test_csv: data/test.csv

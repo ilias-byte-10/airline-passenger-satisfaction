@@ -14,6 +14,12 @@ Usage :
 """
 
 import argparse
+import os
+
+# Une seule thread BLAS par processus : sinon chaque processus de la validation
+# croisée lance autant de threads que de cœurs et la mémoire s'épuise.
+for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_var, "1")
 
 import pandas as pd
 import sklearn
@@ -137,7 +143,8 @@ def main():
 
     # 7. Interprétation du modèle retenu.
     importances = permutation_importances(best_model, X_test, y_test,
-                                          config["evaluation"]["permutation_repeats"], seed)
+                                          config["evaluation"]["permutation_repeats"], seed,
+                                          n_jobs=config.get("n_jobs", 1))
     save_table(importances, f"{results}/permutation_importance.csv")
     plots.importance_bars(importances, "Importance après préparation : permutation sur test.csv",
                           "11_importance_apres_preparation", figures)

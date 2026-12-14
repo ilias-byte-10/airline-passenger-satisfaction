@@ -38,15 +38,15 @@ def make_estimator(name, seed):
     if name == "qda":
         return QuadraticDiscriminantAnalysis()
     if name == "knn":
-        return KNeighborsClassifier(n_jobs=-1)
+        return KNeighborsClassifier()
     if name == "decision_tree":
         return DecisionTreeClassifier(random_state=seed)
     if name == "random_forest":
-        return RandomForestClassifier(random_state=seed, n_jobs=-1)
+        return RandomForestClassifier(random_state=seed)
     if name == "bagging":
         # Bagging d'arbres de décision complets (le modèle de base par défaut).
         return BaggingClassifier(DecisionTreeClassifier(random_state=seed),
-                                 random_state=seed, n_jobs=-1)
+                                 random_state=seed)
     if name == "adaboost":
         return AdaBoostClassifier(DecisionTreeClassifier(random_state=seed),
                                   random_state=seed)

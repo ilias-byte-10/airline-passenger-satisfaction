@@ -11,12 +11,12 @@
     "stacking"
   ],
   "test_metrics": {
-    "accuracy": 0.9626578380043116,
-    "precision": 0.9722951561792668,
-    "recall": 0.9417697097255108,
+    "accuracy": 0.9626578380043117,
+    "precision": 0.9722951561792667,
+    "recall": 0.9417697097255109,
     "f1": 0.9567890235210263,
-    "roc_auc": 0.9940045675330372,
-    "recall_dissatisfied": 0.9790022644616756
+    "roc_auc": 0.9940045675330371,
+    "recall_dissatisfied": 0.9790022644616757
   },
   "single_feature_baseline": {
     "feature": "Online boarding",
